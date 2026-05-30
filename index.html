@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WhoSays — Real-time Speaker ID for the Deaf and Hard of Hearing</title>
+  <meta name="description" content="WhoSays is a free mobile app giving DHH students full auditory situational awareness — who is speaking, how, and what else is happening in the room." />
+  <meta property="og:title" content="WhoSays" />
+  <meta property="og:description" content="Real-time speaker identification for Deaf and Hard-of-Hearing students." />
+  <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --green-50:  #E1F5EE;
+      --green-100: #9FE1CB;
+      --green-200: #5DCAA5;
+      --green-400: #1D9E75;
+      --green-600: #0F6E56;
+      --green-800: #085041;
+      --green-900: #04342C;
+      --gray-50:  #F7F6F2;
+      --gray-100: #EEEDE8;
+      --gray-200: #D3D1C7;
+      --gray-400: #888780;
+      --gray-600: #5F5E5A;
+      --gray-800: #2C2C2A;
+      --teal-accent: #1D9E75;
+      --font-display: 'DM Serif Display', Georgia, serif;
+      --font-body: 'DM Sans', system-ui, sans-serif;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 16px;
+      --radius-xl: 24px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.65;
+      color: var(--gray-800);
+      background: #FAFAF8;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(250,250,248,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--gray-100);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 2rem;
+      height: 60px;
+    }
+    .nav-logo {
+      font-family: var(--font-display);
+      font-size: 22px; color: var(--gray-800);
+      text-decoration: none;
+    }
+    .nav-logo em { font-style: italic; color: var(--green-600); }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a {
+      font-size: 14px; font-weight: 400;
+      color: var(--gray-600); text-decoration: none;
+      transition: color .2s;
+    }
+    .nav-links a:hover { color: var(--green-600); }
+    .nav-badge {
+      font-size: 12px; font-weight: 500;
+      background: var(--green-50); color: var(--green-600);
+      border: 1px solid var(--green-100);
+      padding: 4px 12px; border-radius: 99px;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 92vh;
+      display: flex; flex-direction: column; justify-content: center;
+      padding: 6rem 2rem 5rem;
+      max-width: 860px; margin: 0 auto;
+      position: relative;
+    }
+    .hero-eyebrow {
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 2rem;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green-400); animation: pulse 2s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(.8)} }
+    .hero-eyebrow span { font-size: 13px; color: var(--gray-600); letter-spacing: .04em; }
+
+    h1 {
+      font-family: var(--font-display);
+      font-size: clamp(52px, 8vw, 88px);
+      font-weight: 400; line-height: 1.0;
+      letter-spacing: -.02em;
+      margin-bottom: 1.75rem;
+    }
+    h1 em { font-style: italic; color: var(--green-600); }
+
+    .hero-sub {
+      font-size: clamp(17px, 2vw, 20px);
+      color: var(--gray-600);
+      max-width: 560px; line-height: 1.7;
+      margin-bottom: 2.5rem;
+    }
+
+    .hero-cta { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 4rem; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 13px 24px; border-radius: var(--radius-md);
+      font-family: var(--font-body); font-size: 15px; font-weight: 500;
+      text-decoration: none; cursor: pointer; border: none;
+      transition: all .2s;
+    }
+    .btn-primary { background: var(--green-600); color: white; }
+    .btn-primary:hover { background: var(--green-800); transform: translateY(-1px); }
+    .btn-outline {
+      background: transparent; color: var(--gray-800);
+      border: 1px solid var(--gray-200);
+    }
+    .btn-outline:hover { border-color: var(--gray-400); background: var(--gray-50); }
+
+    .hero-stats {
+      display: flex; gap: 3rem; flex-wrap: wrap;
+      padding-top: 2.5rem;
+      border-top: 1px solid var(--gray-100);
+    }
+    .stat-item .num {
+      font-family: var(--font-display);
+      font-size: 36px; color: var(--gray-800); line-height: 1;
+    }
+    .stat-item .lbl { font-size: 13px; color: var(--gray-600); margin-top: 4px; }
+
+    /* ── SECTION SHARED ── */
+    section { padding: 5rem 2rem; }
+    .container { max-width: 860px; margin: 0 auto; }
+    .section-label {
+      font-size: 11px; font-weight: 500; letter-spacing: .1em;
+      text-transform: uppercase; color: var(--green-400);
+      margin-bottom: 1rem;
+    }
+    h2 {
+      font-family: var(--font-display);
+      font-size: clamp(32px, 4vw, 48px);
+      font-weight: 400; line-height: 1.1;
+      margin-bottom: 1.5rem;
+    }
+    h2 em { font-style: italic; }
+
+    /* ── QUOTE BAND ── */
+    .quote-band {
+      background: var(--green-900);
+      padding: 5rem 2rem;
+    }
+    .quote-band .container { max-width: 720px; }
+    blockquote {
+      font-family: var(--font-display);
+      font-size: clamp(22px, 3vw, 34px);
+      color: var(--green-50);
+      line-height: 1.35;
+      font-style: italic;
+      margin-bottom: 1.25rem;
+    }
+    blockquote + p {
+      font-size: 14px; color: var(--green-200); font-style: normal;
+    }
+    .quote-pair { display: flex; flex-direction: column; gap: 3rem; }
+
+    /* ── PROBLEMS ── */
+    .problems-bg { background: white; }
+    .problem-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 1px;
+      background: var(--gray-100);
+      border: 1px solid var(--gray-100);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      margin-top: 2.5rem;
+    }
+    .prob-cell {
+      background: white;
+      padding: 1.75rem 1.5rem;
+      transition: background .2s;
+    }
+    .prob-cell:hover { background: var(--green-50); }
+    .prob-num {
+      font-family: var(--font-display);
+      font-size: 40px; color: var(--gray-100);
+      line-height: 1; margin-bottom: .75rem;
+      font-style: italic;
+    }
+    .prob-cell strong { font-size: 15px; font-weight: 500; display: block; margin-bottom: .4rem; }
+    .prob-cell p { font-size: 13px; color: var(--gray-600); line-height: 1.55; }
+
+    /* ── FEATURES ── */
+    .features-bg { background: var(--gray-50); }
+    .feat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1.25rem;
+      margin-top: 2.5rem;
+    }
+    .feat-card {
+      background: white;
+      border: 1px solid var(--gray-100);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem;
+      transition: box-shadow .2s, transform .2s;
+    }
+    .feat-card:hover { box-shadow: 0 4px 24px rgba(0,0,0,.06); transform: translateY(-2px); }
+    .feat-icon {
+      width: 44px; height: 44px; border-radius: var(--radius-md);
+      background: var(--green-50);
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 1rem;
+    }
+    .feat-icon svg { width: 22px; height: 22px; stroke: var(--green-600); fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+    .feat-card strong { font-size: 15px; font-weight: 500; display: block; margin-bottom: .5rem; }
+    .feat-card p { font-size: 13px; color: var(--gray-600); line-height: 1.6; }
+
+    /* ── COMPARISON ── */
+    .cmp-wrap { overflow-x: auto; margin-top: 2.5rem; border-radius: var(--radius-lg); border: 1px solid var(--gray-100); }
+    table {
+      width: 100%; border-collapse: collapse;
+      font-size: 13px; min-width: 620px;
+    }
+    thead th {
+      background: var(--gray-50);
+      font-size: 11px; font-weight: 500; letter-spacing: .06em;
+      text-transform: uppercase; color: var(--gray-600);
+      padding: 12px 14px; text-align: center;
+      border-bottom: 1px solid var(--gray-100);
+    }
+    thead th:first-child { text-align: left; }
+    tbody td {
+      padding: 12px 14px; text-align: center;
+      border-bottom: 1px solid var(--gray-100);
+      color: var(--gray-600);
+    }
+    tbody td:first-child { text-align: left; font-weight: 500; color: var(--gray-800); }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr.ws-row td { background: var(--green-50); color: var(--green-800); font-weight: 500; }
+    tbody tr.ws-row td:first-child { color: var(--green-900); }
+    .chk { color: var(--green-600); font-size: 16px; }
+    .crs { color: var(--gray-200); font-size: 16px; }
+    .prt { color: #BA7517; font-size: 14px; }
+
+    /* ── TECH STACK ── */
+    .tech-bg { background: white; }
+    .stack-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 1px;
+      background: var(--gray-100);
+      border: 1px solid var(--gray-100);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      margin-top: 2.5rem;
+    }
+    .stack-cell {
+      background: white;
+      padding: 1.5rem;
+    }
+    .stack-cell .role { font-size: 11px; text-transform: uppercase; letter-spacing: .07em; color: var(--green-400); font-weight: 500; margin-bottom: .4rem; }
+    .stack-cell .tech-name { font-size: 14px; font-weight: 500; }
+
+    /* ── TEAM ── */
+    .team-bg { background: var(--green-900); }
+    .team-bg .section-label { color: var(--green-200); }
+    .team-bg h2 { color: var(--green-50); }
+    .team-grid { display: flex; gap: 1.25rem; flex-wrap: wrap; margin-top: 2.5rem; }
+    .team-card {
+      flex: 1; min-width: 240px;
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+    }
+    .avatar {
+      width: 52px; height: 52px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; font-weight: 500; margin-bottom: 1.25rem;
+    }
+    .av-a { background: var(--green-800); color: var(--green-100); }
+    .av-b { background: rgba(174,163,236,.2); color: #AFA9EC; }
+    .team-card h3 { font-size: 17px; font-weight: 500; color: var(--green-50); margin-bottom: .3rem; }
+    .team-card p { font-size: 13px; color: var(--green-200); line-height: 1.55; }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--gray-800);
+      padding: 2.5rem 2rem;
+      text-align: center;
+    }
+    footer p { font-size: 13px; color: var(--gray-400); }
+    footer a { color: var(--green-200); text-decoration: none; }
+
+    /* ── SCROLL REVEAL ── */
+    .reveal {
+      opacity: 0; transform: translateY(24px);
+      transition: opacity .6s ease, transform .6s ease;
+    }
+    .reveal.visible { opacity: 1; transform: none; }
+
+    /* ── MOBILE ── */
+    @media (max-width: 640px) {
+      nav { padding: 0 1.25rem; }
+      .nav-links { display: none; }
+      section { padding: 3.5rem 1.25rem; }
+      .hero { padding: 4rem 1.25rem 3rem; }
+      .hero-stats { gap: 1.75rem; }
+      .quote-band { padding: 3.5rem 1.25rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">Who<em>Says</em></a>
+  <ul class="nav-links">
+    <li><a href="#problem">Problem</a></li>
+    <li><a href="#solution">Solution</a></li>
+    <li><a href="#comparison">Compare</a></li>
+    <li><a href="#team">Team</a></li>
+  </ul>
+  <span class="nav-badge">Peter Farrell Cup 2026</span>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-eyebrow">
+    <span class="dot"></span>
+    <span>UNSW Founders · Accessibility Technology</span>
+  </div>
+  <h1>Who<em>Says</em></h1>
+  <p class="hero-sub">
+    Real-time speaker identification for Deaf and Hard-of-Hearing students —
+    so they know not just <em>what</em> is said, but <em>who</em> said it,
+    <em>how</em>, and what else is happening in the room.
+  </p>
+  <div class="hero-cta">
+    <a href="#solution" class="btn btn-primary">See how it works</a>
+    <a href="#comparison" class="btn btn-outline">Compare to existing tools</a>
+  </div>
+  <div class="hero-stats">
+    <div class="stat-item">
+      <div class="num">3.6M</div>
+      <div class="lbl">Australians with hearing loss</div>
+    </div>
+    <div class="stat-item">
+      <div class="num">4,000</div>
+      <div class="lbl">DHH students at Australian universities</div>
+    </div>
+    <div class="stat-item">
+      <div class="num">Free</div>
+      <div class="lbl">No usage caps, no paywalls</div>
+    </div>
+  </div>
+</div>
+
+<!-- QUOTE BAND -->
+<div class="quote-band">
+  <div class="container">
+    <div class="quote-pair">
+      <div class="reveal">
+        <blockquote>"My friend asked 'do you want more pizza?' — the app transcribed it as 'pictures.' She had to repeat herself before the real meaning became clear."</blockquote>
+        <p>— Yuka Maruyama, DHH researcher &amp; co-founder of WhoSays</p>
+      </div>
+      <div class="reveal">
+        <blockquote>"She asked 'have you been to the toilet?' — the app said 'have you been to Thailand?' I answered yes. The awkward silence that followed said everything."</blockquote>
+        <p>— These weren't noisy environments. This was a quiet, one-on-one conversation. The problem is not rare. It is everyday.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PROBLEM -->
+<section id="problem" class="problems-bg">
+  <div class="container">
+    <p class="section-label">The problem</p>
+    <h2>Seven gaps every<br>existing tool leaves <em>open</em></h2>
+    <div class="problem-grid reveal">
+      <div class="prob-cell">
+        <div class="prob-num">01</div>
+        <strong>Wall of text</strong>
+        <p>Undifferentiated scrolling text overwhelms DHH users tracking multiple speakers at once.</p>
+      </div>
+      <div class="prob-cell">
+        <div class="prob-num">02</div>
+        <strong>No real-time speaker ID</strong>
+        <p>Tools like Otter.ai only diarise after a session ends — useless during a live tutorial.</p>
+      </div>
+      <div class="prob-cell">
+        <div class="prob-num">03</div>
+        <strong>No shared screen</strong>
+        <p>Speakers can't see the live transcript, so ASR errors go uncorrected mid-conversation.</p>
+      </div>
+      <div class="prob-cell">
+        <div class="prob-num">04</div>
+        <strong>Paywalled access</strong>
+        <p>Premium ASR is locked behind subscriptions the students who need it most can't afford.</p>
+      </div>
+      <div class="prob-cell">
+        <div class="prob-num">05</div>
+        <strong>No confidence signals</strong>
+        <p>Users can't tell uncertain transcriptions from accurate ones — so they doubt everything.</p>
+      </div>
+      <div class="prob-cell">
+        <div class="prob-num">06</div>
+        <strong>Words only</strong>
+        <p>Laughter, applause, alarms — non-speech cues that give meaning to conversation are absent.</p>
+      </div>
+      <div class="prob-cell">
+        <div class="prob-num">07</div>
+        <strong>One-directional</strong>
+        <p>DHH students can read what others say but have no equivalent way to speak back.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SOLUTION / FEATURES -->
+<section id="solution" class="features-bg">
+  <div class="container">
+    <p class="section-label">The solution</p>
+    <h2>Full auditory awareness,<br><em>seven features</em> at once</h2>
+    <div class="feat-grid">
+
+      <div class="feat-card reveal">
+        <div class="feat-icon">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/><circle cx="20" cy="8" r="2"/></svg>
+        </div>
+        <strong>Real-time speaker identification</strong>
+        <p>A 15–30 sec voice sample at onboarding creates a speaker embedding. Colour coding appears at utterance onset; name confirmed at end — under 1.5 s latency.</p>
+      </div>
+
+      <div class="feat-card reveal">
+        <div class="feat-icon">
+          <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        </div>
+        <strong>Word-level confidence indicators</strong>
+        <p>Low-confidence words are highlighted inline so users spot potential errors instantly — without doubting the whole transcript.</p>
+      </div>
+
+      <div class="feat-card reveal">
+        <div class="feat-icon">
+          <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+        </div>
+        <strong>Shared screen mode</strong>
+        <p>Mirror the live transcript to any laptop or tablet. Speakers self-correct naturally — an interface fix that doesn't require a better AI.</p>
+      </div>
+
+      <div class="feat-card reveal">
+        <div class="feat-icon">
+          <svg viewBox="0 0 24 24"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3z"/><path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+        </div>
+        <strong>Environmental sound detection</strong>
+        <p>Applause, alarms, knocking — non-speech sounds appear inline in the transcript, giving DHH users the same ambient awareness as hearing peers.</p>
+      </div>
+
+      <div class="feat-card reveal">
+        <div class="feat-icon">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+        </div>
+        <strong>Paralinguistic cue visualisation</strong>
+        <p>Laughter, sighing, raised voice, and hesitation are annotated alongside the transcript — preserving tone and social nuance usually lost in ASR.</p>
+      </div>
+
+      <div class="feat-card reveal">
+        <div class="feat-icon">
+          <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        </div>
+        <strong>Type-to-speak</strong>
+        <p>DHH users type a response; WhoSays voices it aloud to the group — enabling full bidirectional participation without vocal output.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- COMPARISON -->
+<section id="comparison">
+  <div class="container">
+    <p class="section-label">Competitive landscape</p>
+    <h2>No existing tool does <em>all of this</em></h2>
+    <div class="cmp-wrap reveal">
+      <table>
+        <thead>
+          <tr>
+            <th>Tool</th>
+            <th>Free &amp; unlimited</th>
+            <th>Speaker ID</th>
+            <th>Shared screen</th>
+            <th>Confidence</th>
+            <th>Env. sound</th>
+            <th>Type-to-speak</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Apple Live Captions</td>
+            <td class="chk">✓</td>
+            <td class="crs">✕</td>
+            <td class="crs">✕</td>
+            <td class="prt">△ partial</td>
+            <td class="crs">✕</td>
+            <td class="crs">✕</td>
+          </tr>
+          <tr>
+            <td>Google Live Transcribe</td>
+            <td class="chk">✓</td>
+            <td class="crs">✕</td>
+            <td class="crs">✕</td>
+            <td class="crs">✕</td>
+            <td class="prt">△ laugh only</td>
+            <td class="crs">✕</td>
+          </tr>
+          <tr>
+            <td>Otter.ai</td>
+            <td class="prt">△ capped</td>
+            <td class="prt">△ post-session</td>
+            <td class="crs">✕</td>
+            <td class="crs">✕</td>
+            <td class="crs">✕</td>
+            <td class="crs">✕</td>
+          </tr>
+          <tr>
+            <td>Ava</td>
+            <td class="prt">△ capped</td>
+            <td class="chk">✓</td>
+            <td class="crs">✕</td>
+            <td class="crs">✕</td>
+            <td class="crs">✕</td>
+            <td class="chk">✓</td>
+          </tr>
+          <tr>
+            <td>YYTranscript</td>
+            <td class="prt">△ capped</td>
+            <td class="chk">✓</td>
+            <td class="prt">△ partial</td>
+            <td class="crs">✕</td>
+            <td class="prt">△ partial</td>
+            <td class="crs">✕</td>
+          </tr>
+          <tr class="ws-row">
+            <td>WhoSays ✦</td>
+            <td class="chk">✓</td>
+            <td class="chk">✓</td>
+            <td class="chk">✓</td>
+            <td class="chk">✓</td>
+            <td class="chk">✓</td>
+            <td class="chk">✓</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- TECH STACK -->
+<section class="tech-bg">
+  <div class="container">
+    <p class="section-label">Technology</p>
+    <h2>Built on proven, <em>open infrastructure</em></h2>
+    <div class="stack-grid reveal">
+      <div class="stack-cell">
+        <div class="role">Speech-to-text</div>
+        <div class="tech-name">OpenAI Whisper (streaming)</div>
+      </div>
+      <div class="stack-cell">
+        <div class="role">Speaker diarisation</div>
+        <div class="tech-name">Azure Speaker Recognition / pyannote.audio</div>
+      </div>
+      <div class="stack-cell">
+        <div class="role">Mobile frontend</div>
+        <div class="tech-name">React Native — iOS, Android &amp; Web</div>
+      </div>
+      <div class="stack-cell">
+        <div class="role">Session sync</div>
+        <div class="tech-name">Firebase Realtime Database</div>
+      </div>
+      <div class="stack-cell">
+        <div class="role">Audio pipeline</div>
+        <div class="tech-name">WebSocket streaming</div>
+      </div>
+      <div class="stack-cell">
+        <div class="role">Privacy mode</div>
+        <div class="tech-name">Whisper Tiny — fully on-device</div>
+      </div>
+    </div>
+    <p style="margin-top:1.5rem; font-size:14px; color:var(--gray-600);">
+      No dedicated hardware required — just a standard smartphone.
+      On-device processing available for privacy-sensitive environments.
+    </p>
+  </div>
+</section>
+
+<!-- TEAM -->
+<section id="team" class="team-bg">
+  <div class="container">
+    <p class="section-label">The team</p>
+    <h2>Built by someone <em>who lives this</em></h2>
+    <div class="team-grid">
+      <div class="team-card reveal">
+        <div class="avatar av-a">CC</div>
+        <h3>Charlotte Cheng</h3>
+        <p>Project lead. Second year, Bachelor of Computer Science, UNSW. Building the technical architecture of WhoSays.</p>
+      </div>
+      <div class="team-card reveal">
+        <div class="avatar av-b">YM</div>
+        <h3>Yuka Maruyama</h3>
+        <p>HCI researcher and co-founder. First year, Master of Philosophy in Engineering, UNSW. Deaf. WhoSays is grounded in her lived experience of the problem every day.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>WhoSays &mdash; Peter Farrell Cup 2026, UNSW Founders &nbsp;·&nbsp;
+    Charlotte Cheng &amp; Yuka Maruyama &nbsp;·&nbsp;
+    Built for the 3.6 million Australians living with hearing loss.
+  </p>
+</footer>
+
+<script>
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+  }, { threshold: 0.08 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>
